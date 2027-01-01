@@ -31,6 +31,7 @@ app.Use(async (context, next) =>
 app.UseStaticFiles();
 app.MapRazorPages();
 app.MapGet("/api/health", () => new { service = "staypilot-reconcile", status = "ok" });
+app.MapGet("/api/v1/examples/{property}/{scenario}", Training.Download);
 app.MapPost("/api/v1/properties/{property}/reconciliations", ReviewApi.Reconcile);
 app.Run();
 

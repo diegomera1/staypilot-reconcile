@@ -1,0 +1,131 @@
+@page "/"
+@using StayPilot.Review
+@model Dashboard
+@{
+  var report = Model.Report;
+  var totals = report.Totals;
+  var scenarios = Training.Scenarios;
+  var review = totals.Exceptions > 0;
+  var filters = new[] {("all","All",totals.References), ("exception","Exceptions",totals.Exceptions), ("matched","Matched",totals.Matched)};
+}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>@Model.Scenario.Name · @Model.Label · StayPilot</title>
+  <link rel="stylesheet" href="/desk.css">
+  <link rel="icon" type="image/svg+xml" href="/ledger.svg">
+  <script defer src="/review.js"></script>
+</head>
+<body data-property="@report.Property" data-batch="@Model.Scenario.Key">
+  <a class="skip" href="#movements">Skip to movements</a>
+  <header>
+    <div class="wrap bar">
+      <div class="brand"><img src="/ledger.svg" width="33" height="33" alt="">StayPilot <span>Settlement desk</span></div>
+      <nav class="hotels" aria-label="Properties">
+        <a href="@Model.Link(property:"BRUMA")" aria-current="@(report.Property=="BRUMA"?"page":null)">Casa Bruma</a>
+        <a href="@Model.Link(property:"RIO")" aria-current="@(report.Property=="RIO"?"page":null)">Río Claro Camp</a>
+      </nav>
+      <a href="@Model.ReportUrl" class="download" download>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>
+        Export report
+      </a>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="heading">
+      <div><p class="kicker"><i></i> Local simulator &nbsp; / &nbsp; USD</p><h1>Reconciliation</h1></div>
+      <p class="sub">Compare the booking ledger with the test statement.</p>
+    </div>
+    <div class="body-grid">
+      <aside>
+        <h2 class="kicker">Test statements</h2>
+        <nav class="cases" aria-label="Sample statements">
+          @for (var index=0;index<scenarios.Length;index++)
+          {
+             var choice=scenarios[index];
+             <a href="@Model.Link(batch:choice.Key)" aria-current="@(choice.Key==Model.Scenario.Key?"page":null)">
+               <b>0@(index+1)</b><span>@choice.Name</span>
+               <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5"/></svg>
+             </a>
+          }
+        </nav>
+        <section class="review" aria-labelledby="follow" hidden data-review>
+          <template id="permitted">
+            @foreach(var allowed in report.Items.Where(x=>x.Classification=="exception")){
+              <span data-reference="@allowed.Reference" data-reason="@Dashboard.Issue(allowed.Reasons.First())" data-cents="@allowed.DifferenceCents"></span>
+            }
+          </template>
+          <div><h2 id="follow">Follow-up list</h2><b id="count" aria-live="polite">0</b></div>
+          <p id="explain">Flag an exception to include it in a private review note.</p>
+          <ol id="items"></ol>
+          <button type="button" id="save" disabled>Save review note</button>
+          <small>Stored in this tab. Nothing is sent.</small>
+        </section>
+        <noscript>The review list requires JavaScript. You can still inspect every line and export the full report.</noscript>
+      </aside>
+      <section id="movements" aria-label="Movement report" tabindex="-1">
+        <div class="summary">
+          <div class="title-line">
+            <h2>@Model.Scenario.Name</h2>
+            <strong class="state @(review?"warn":"")">@(review?"Needs review":"Balanced")</strong>
+          </div>
+          <dl class="totals">
+            <div><dt>Booking ledger</dt><dd>@Dashboard.Money(totals.ExpectedCents)</dd></div>
+            <div><dt>Statement</dt><dd>@Dashboard.Money(totals.ReportedCents)</dd></div>
+            <div><dt>Net difference</dt><dd class="difference">@Dashboard.Money(totals.DifferenceCents,true)</dd></div>
+          </dl>
+          <p>@Model.Scenario.Description</p>
+        </div>
+        <div class="records">
+          <div class="toolbar">
+            <nav class="filters" aria-label="Filter movements">
+              @foreach(var (key,label,count) in filters){
+                <a href="@Model.Link(view:key)" aria-current="@(Model.ViewMode==key?"true":null)">
+                  @label <span>@count</span>
+                </a>
+              }
+            </nav>
+            <small>@totals.IgnoredReplays @(totals.IgnoredReplays==1?"replay":"replays") ignored</small>
+          </div>
+          <div class="columns" aria-hidden="true"><span>Movement</span><span>Ledger</span><span>Statement</span><span>Result</span><span></span></div>
+          @if(Model.Visible.Length==0){
+            <p class="empty">No movements match this filter. <a href="@Model.Link()">View all</a></p>
+          }
+          @foreach(var entry in Model.Visible){
+            var reason=entry.Reasons.FirstOrDefault()??"matched";
+            bool issue=entry.Classification=="exception";
+            var kind=Dashboard.Kind(entry.ExpectedKind??entry.Lines.FirstOrDefault()?.Kind);
+            <details class="record" name="transaction" open="@(issue && entry==Model.Visible[0])"
+              data-reference="@entry.Reference">
+              <summary class="columns">
+                <span class="label"><b>@kind</b><small>@entry.Reference</small></span>
+                <span class="amount"><span class="mobile">Ledger </span>@Dashboard.Money(entry.ExpectedCents)</span>
+                <span class="amount"><span class="mobile">Statement </span>@Dashboard.Money(entry.ReportedCents)</span>
+                <span class="tag @(issue?"flag":"")">@Dashboard.Issue(reason)</span>
+                <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 8 5 5 5-5"/></svg>
+              </summary>
+              <div class="detail">
+                <div>
+                  <p class="line-note">
+                    @if(entry.Lines.Length==0){<span>No statement line</span>}
+                    @foreach(var item in entry.Lines){<span>@item.LineId &nbsp; @Dashboard.Money(item.Kind=="refund"?-item.AmountCents:item.AmountCents)</span>}
+                    @if(entry.Parent!=null){<span>Parent @entry.Parent</span>}
+                  </p>
+                  <p>@Dashboard.NextStep(reason)</p>
+                </div>
+                @if(issue){
+                  <button type="button" class="action" hidden data-flag="@entry.Reference"
+                    aria-pressed="false" data-reason="@Dashboard.Issue(reason)">Flag for review</button>
+                }
+              </div>
+            </details>
+          }
+        </div>
+      </section>
+    </div>
+  </main>
+  <footer class="wrap"><span>StayPilot &nbsp; / &nbsp; Local training data</span><span>Read-only · No payment provider connected</span></footer>
+</body>
+</html>
