@@ -1,0 +1,51 @@
+WEBVTT
+
+1
+00:00:00.000 --> 00:00:05.280 line:6% align:center
+El registro y el extracto suman USD 482,70.
+Todavía hay dos movimientos por revisar.
+
+2
+00:00:05.280 --> 00:00:11.320 line:6% align:center
+Falta un depósito de USD 100,80 y hay otra
+línea con el mismo importe bajo una referencia
+distinta.
+
+3
+00:00:11.320 --> 00:00:16.500 line:6% align:center
+Marca los dos movimientos. La nota de revisión
+permanece en esta pestaña hasta que la guardes.
+
+4
+00:00:16.500 --> 00:00:20.680 line:6% align:center
+Guardar una nota no cambia el registro ni
+inicia un pago.
+
+5
+00:00:20.680 --> 00:00:26.260 line:6% align:center
+Una repetición idéntica se ignora. Una segunda
+devolución con otro identificador sí afecta al
+saldo.
+
+6
+00:00:26.260 --> 00:00:31.440 line:6% align:center
+Los importes se guardan como centavos enteros.
+La diferencia de un centavo sigue siendo
+visible.
+
+7
+00:00:31.440 --> 00:00:36.900 line:6% align:center
+En este caso todos los movimientos coinciden y
+la copia tiene el mismo identificador y los
+mismos datos.
+
+8
+00:00:36.900 --> 00:00:41.480 line:6% align:center
+El segundo alojamiento tiene otro lote y su
+lista de revisión está vacía.
+
+9
+00:00:41.480 --> 00:00:46.000 line:6% align:center
+Las dos marcas originales siguen aquí. Los
+datos son ficticios y la aplicación es de solo
+lectura.

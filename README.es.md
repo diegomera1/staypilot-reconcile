@@ -1,12 +1,22 @@
 # StayPilot · revisión de movimientos
 
-**En desarrollo · Laboratorio local privado · C# y ASP.NET Core 10**
+**En desarrollo · Laboratorio de integración local · C# y ASP.NET Core 10**
 
 [English](README.md) · [Vídeo](docs/demo.mp4) · [OpenAPI](contract/openapi.json) · [Evidencia](docs/evidence.md) · [Guía de entrevista](docs/study.md)
+
+[English captions](docs/demo.en.vtt) · [Subtítulos en español](docs/demo.es.vtt) · [StayPilot · Fuente compatible](https://github.com/diegomera1/staypilot/tree/cd208925b0bf6e66adebd4403dc953a744f375f5)
 
 El registro del alojamiento y el extracto suman USD 482,70, pero una línea desapareció y otra quedó asociada a una referencia incorrecta. La comparación por movimiento descubre el problema aun cuando el saldo neto sea cero.
 
 ![Dos líneas que apuntan al mismo reembolso](docs/images/refund.png)
+
+## Recorrido técnico
+
+![Dos errores que se compensan](docs/decision.es.svg)
+
+Inspecciona las diferencias que se compensan. Compara referencia, tipo de movimiento e importe en centavos enteros. El conector usa operaciones ficticias. Las marcas de revisión no modifican el registro de reservas.
+
+[Pruebas y resultados](docs/evidence.md) · [Guía de estudio](docs/study.md) · [Asistencia de IA](docs/AI-ASSISTANCE.md)
 
 ## Abrir la demo independiente
 

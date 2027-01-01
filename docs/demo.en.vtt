@@ -1,0 +1,46 @@
+WEBVTT
+
+1
+00:00:00.000 --> 00:00:05.280 line:6% align:center
+The ledger and the statement both total
+$482.70. Two lines still need review.
+
+2
+00:00:05.280 --> 00:00:11.320 line:6% align:center
+The missing $100.80 deposit is offset by the
+same amount under another reference.
+
+3
+00:00:11.320 --> 00:00:16.500 line:6% align:center
+Flag both entries. The review note stays in
+this tab until the operator saves a copy.
+
+4
+00:00:16.500 --> 00:00:20.680 line:6% align:center
+Saving the review note does not change the
+ledger or initiate a payment.
+
+5
+00:00:20.680 --> 00:00:26.260 line:6% align:center
+A replay is ignored. A second refund with a
+different line ID counts as a new posting.
+
+6
+00:00:26.260 --> 00:00:31.440 line:6% align:center
+Every amount is an integer number of cents. A
+one-cent difference stays visible.
+
+7
+00:00:31.440 --> 00:00:36.900 line:6% align:center
+Here every posting matches. The repeated line
+has the same ID and the same content.
+
+8
+00:00:36.900 --> 00:00:41.480 line:6% align:center
+The other property has a separate batch and an
+empty review list.
+
+9
+00:00:41.480 --> 00:00:46.000 line:6% align:center
+The original two flags are still here. All data
+is synthetic and the service is read-only.

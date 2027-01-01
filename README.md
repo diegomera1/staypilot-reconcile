@@ -1,8 +1,10 @@
 # StayPilot Settlement Review
 
-**In development · Private lab extension · C# and ASP.NET Core 10**
+**In development · Local integration lab · C# and ASP.NET Core 10**
 
 [Español](README.es.md) · [46-second recording](docs/demo.mp4) · [OpenAPI](contract/openapi.json) · [Observed evidence](docs/evidence.md) · [Study guide](docs/study.md)
+
+[English captions](docs/demo.en.vtt) · [Subtítulos en español](docs/demo.es.vtt) · [StayPilot · Compatible source](https://github.com/diegomera1/staypilot/tree/cd208925b0bf6e66adebd4403dc953a744f375f5)
 
 A booking ledger and a statement both total $482.70. One deposit is missing and a second reference has the same amount. Comparing only the totals would clear an incorrect batch. This service reviews every movement by property, reference, type and exact cents. A human can flag discrepancies without changing any payment.
 
@@ -19,6 +21,14 @@ bash scripts/demo.sh
 Open [the local desk](http://127.0.0.1:6220/). Switch between Casa Bruma and Río Claro Camp. Try **Wrong reference**, **Duplicate refund**, **One cent drift** and **Exact match**. Check the **Exceptions** view, expand a row, flag it and save a review note. The complete JSON report stays unchanged. Use Control+C to stop the demo, then `docker compose down` to remove the local containers.
 
 [Full comparison](docs/images/comparison.png) · [Refund exception](docs/images/refund.png) · [Mobile layout](docs/images/mobile.png)
+
+## Engineering walkthrough
+
+![Equal totals, different movements](docs/decision.en.svg)
+
+Compare the offsetting discrepancies before reconciling. Inspect each reference, transaction type and amount in integer cents. The connector supplies fictional records. Review flags never alter the booking ledger.
+
+[Reproduce the checks](docs/evidence.md) · [Study guide](docs/study.md) · [AI assistance](docs/AI-ASSISTANCE.md)
 
 ## Architecture
 
@@ -47,7 +57,7 @@ Service credentials live under `.local/service.env`. The setup utility generates
 
 ## Optional Rails integration
 
-Run the original **StayPilot** archive at revision `28ccc2d` on port 6211 with its fresh synthetic seed and billing simulator. Use a disposable, unmodified fixture instance. The adapter checks the number of bookings and payments and discards customer details. From this repository, with the review service on port 6220, run the following command.
+Run the linked StayPilot revision on port 6211 with its fresh synthetic seed and billing simulator. Use a disposable, unmodified fixture instance. The adapter checks the number of bookings and payments and discards customer details. From this repository, with the review service on port 6220, run the following command.
 
 ```sh
 python3 scripts/staypilot.py
