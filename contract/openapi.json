@@ -1,0 +1,561 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "StayPilot Settlement Review",
+    "version": "0.1.0",
+    "description": "Read-only USD simulation. Evaluate a full batch with at most 500 rows per side and a 256 KiB JSON body."
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:6220/api"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "Service": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "Property-specific 32-byte hex secret"
+      }
+    },
+    "schemas": {
+      "Problem": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "error"
+        ],
+        "properties": {
+          "error": {
+            "type": "string"
+          }
+        }
+      },
+      "LedgerLine": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "reference",
+          "kind",
+          "state",
+          "amountCents",
+          "currency",
+          "parent"
+        ],
+        "properties": {
+          "reference": {
+            "type": "string",
+            "pattern": "^(BRUMA|RIO)-[PR][1-9][0-9]{0,8}$"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "deposit",
+              "balance",
+              "refund"
+            ]
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "paid",
+              "pending",
+              "failed",
+              "review",
+              "succeeded"
+            ]
+          },
+          "amountCents": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 1000000000
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "USD"
+            ]
+          },
+          "parent": {
+            "type": "string",
+            "pattern": "^(BRUMA|RIO)-[PR][1-9][0-9]{0,8}$",
+            "nullable": true
+          }
+        }
+      },
+      "StatementLine": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "lineId",
+          "reference",
+          "kind",
+          "amountCents",
+          "currency"
+        ],
+        "properties": {
+          "lineId": {
+            "type": "string",
+            "pattern": "^(BRUMA|RIO)-L[1-9][0-9]{0,8}$"
+          },
+          "reference": {
+            "type": "string",
+            "pattern": "^(BRUMA|RIO)-[PR][1-9][0-9]{0,8}$"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "deposit",
+              "balance",
+              "refund"
+            ]
+          },
+          "amountCents": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 1000000000
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "USD"
+            ]
+          }
+        }
+      },
+      "Batch": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "source",
+          "ledger",
+          "statement"
+        ],
+        "properties": {
+          "source": {
+            "type": "string",
+            "enum": [
+              "simulator"
+            ]
+          },
+          "ledger": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LedgerLine"
+            },
+            "maxItems": 500
+          },
+          "statement": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StatementLine"
+            },
+            "maxItems": 500
+          }
+        }
+      },
+      "Detail": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "reference",
+          "expectedKind",
+          "parent",
+          "ledgerState",
+          "expectedCents",
+          "reportedCents",
+          "differenceCents",
+          "classification",
+          "reasons",
+          "lines"
+        ],
+        "properties": {
+          "reference": {
+            "type": "string",
+            "pattern": "^(BRUMA|RIO)-[PR][1-9][0-9]{0,8}$"
+          },
+          "expectedKind": {
+            "type": "string",
+            "enum": [
+              "deposit",
+              "balance",
+              "refund",
+              null
+            ],
+            "nullable": true
+          },
+          "parent": {
+            "type": "string",
+            "pattern": "^(BRUMA|RIO)-[PR][1-9][0-9]{0,8}$",
+            "nullable": true
+          },
+          "ledgerState": {
+            "type": "string",
+            "enum": [
+              "paid",
+              "pending",
+              "failed",
+              "review",
+              "succeeded",
+              null
+            ],
+            "nullable": true
+          },
+          "expectedCents": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "reportedCents": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "differenceCents": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "classification": {
+            "type": "string",
+            "enum": [
+              "matched",
+              "excluded",
+              "exception"
+            ]
+          },
+          "reasons": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "missing",
+                "orphan",
+                "multiple_postings",
+                "kind_mismatch",
+                "amount_mismatch",
+                "manual_review",
+                "unsettled_posting"
+              ]
+            }
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StatementLine"
+            }
+          }
+        }
+      },
+      "Totals": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "references",
+          "matched",
+          "excluded",
+          "exceptions",
+          "ignoredReplays",
+          "postedLines",
+          "expectedCents",
+          "reportedCents",
+          "differenceCents"
+        ],
+        "properties": {
+          "references": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "matched": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "excluded": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "exceptions": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "ignoredReplays": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "postedLines": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "expectedCents": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "reportedCents": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "differenceCents": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "Report": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "property",
+          "currency",
+          "policy",
+          "status",
+          "totals",
+          "items"
+        ],
+        "properties": {
+          "property": {
+            "type": "string",
+            "enum": [
+              "BRUMA",
+              "RIO"
+            ]
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "USD"
+            ]
+          },
+          "policy": {
+            "type": "string",
+            "enum": [
+              "simulator.usd.v1"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "balanced",
+              "needs_review",
+              "no_postings"
+            ]
+          },
+          "totals": {
+            "$ref": "#/components/schemas/Totals"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Detail"
+            }
+          }
+        }
+      },
+      "Health": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "service",
+          "status"
+        ],
+        "properties": {
+          "service": {
+            "type": "string",
+            "enum": [
+              "staypilot-reconcile"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "paths": {
+    "/health": {
+      "get": {
+        "summary": "Identify the local simulator review service",
+        "operationId": "get_health",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Health"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/examples/{property}/{scenario}": {
+      "get": {
+        "summary": "Download a fixed training report",
+        "operationId": "get_v1_examples_property_scenario",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Report"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "property",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "BRUMA",
+                "RIO"
+              ]
+            }
+          },
+          {
+            "name": "scenario",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "offset",
+                "duplicate",
+                "cent",
+                "clean"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "/v1/properties/{property}/reconciliations": {
+      "post": {
+        "summary": "Compare two sets of redacted rows. No billing operations.",
+        "operationId": "post_v1_properties_property_reconciliations",
+        "security": [
+          {
+            "Service": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Report"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid body",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid authentication",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "State conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Payload too large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Wrong media type",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "property",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "BRUMA",
+                "RIO"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Batch"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
