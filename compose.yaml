@@ -1,0 +1,15 @@
+name: staypilot-reconcile-local
+services:
+  review:
+    build: .
+    env_file: .local/service.env
+    ports:
+      - "127.0.0.1:${RECONCILE_PORT:-6220}:8080"
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=32m
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    pids_limit: 128
+    mem_limit: 384m
+    stop_grace_period: 10s
