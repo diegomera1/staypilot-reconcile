@@ -1,0 +1,13 @@
+*
+!.editorconfig
+!global.json
+!Directory.Build.props
+!Reconciliation.slnx
+!src
+!src/**
+!tests
+!tests/**
+**/bin
+**/obj
+**/TestResults
+**/*.user
