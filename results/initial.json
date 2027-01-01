@@ -1,0 +1,46 @@
+[
+  {
+    "property": "BRUMA",
+    "status": "balanced",
+    "totals": {
+      "references": 24,
+      "matched": 24,
+      "excluded": 0,
+      "exceptions": 0,
+      "ignoredReplays": 0,
+      "postedLines": 24,
+      "expectedCents": 231610,
+      "reportedCents": 231610,
+      "differenceCents": 0
+    },
+    "replayMatched": true,
+    "wrongCredential": 401,
+    "changedReference": [
+      "missing",
+      "orphan"
+    ],
+    "differenceAfterSwap": 0
+  },
+  {
+    "property": "RIO",
+    "status": "balanced",
+    "totals": {
+      "references": 3,
+      "matched": 3,
+      "excluded": 0,
+      "exceptions": 0,
+      "ignoredReplays": 0,
+      "postedLines": 3,
+      "expectedCents": 30690,
+      "reportedCents": 30690,
+      "differenceCents": 0
+    },
+    "replayMatched": true,
+    "wrongCredential": 401,
+    "changedReference": [
+      "missing",
+      "orphan"
+    ],
+    "differenceAfterSwap": 0
+  }
+]

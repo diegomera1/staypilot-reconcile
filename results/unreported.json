@@ -1,0 +1,55 @@
+[
+  {
+    "property": "BRUMA",
+    "status": "needs_review",
+    "totals": {
+      "references": 25,
+      "matched": 24,
+      "excluded": 0,
+      "exceptions": 1,
+      "ignoredReplays": 0,
+      "postedLines": 24,
+      "expectedCents": 225730,
+      "reportedCents": 231610,
+      "differenceCents": 5880
+    },
+    "replayMatched": true,
+    "wrongCredential": 401,
+    "changedReference": [
+      "missing",
+      "missing",
+      "orphan"
+    ],
+    "differenceAfterSwap": 5880,
+    "unmatched": [
+      {
+        "reference": "BRUMA-R330",
+        "reasons": [
+          "missing"
+        ]
+      }
+    ]
+  },
+  {
+    "property": "RIO",
+    "status": "balanced",
+    "totals": {
+      "references": 3,
+      "matched": 3,
+      "excluded": 0,
+      "exceptions": 0,
+      "ignoredReplays": 0,
+      "postedLines": 3,
+      "expectedCents": 30690,
+      "reportedCents": 30690,
+      "differenceCents": 0
+    },
+    "replayMatched": true,
+    "wrongCredential": 401,
+    "changedReference": [
+      "missing",
+      "orphan"
+    ],
+    "differenceAfterSwap": 0
+  }
+]
